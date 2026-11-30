@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102c23">
+    <title>FarmVoice AI | Your Farm, Your Voice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" href="/">
+        <span class="brand-icon">F</span>
+        <span>farmvoice<span class="brand-ai">AI</span></span>
+    </a>
+    <button id="voiceButton" class="voice-button" type="button">
+        <span class="voice-dot"></span> Activate Voice
+    </button>
+</header>
+
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">YOUR FARM</div>
+        <button class="nav-link active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav-link" data-page="scan">◎ <span>Scan a Crop</span></button>
+        <button class="nav-link" data-page="inventory">▤ <span>Inventory</span></button>
+        <button class="nav-link" data-page="harvest">♧ <span>Harvest Records</span></button>
+        <button class="nav-link" data-page="sales">₦ <span>Sales</span></button>
+        <button class="nav-link" data-page="expenses">↗ <span>Expenses</span></button>
+        <button class="nav-link" data-page="reminders">◷ <span>Reminders</span></button>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">ACCESSIBILITY</div>
+            <button class="nav-link" id="repeatVoiceButton">◖ <span>Repeat Instructions</span></button>
+            <button class="nav-link" id="largeTextButton">A+ <span>Large Text</span></button>
+            <button class="nav-link" id="helpButton">? <span>Help</span></button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="voice-status" id="voiceStatus" role="status" aria-live="polite">
+            FarmVoice AI is ready.
+        </div>
+        <div class="voice-transcript" id="voiceTranscript" aria-live="polite"></div>
+
+        <section class="page active" id="dashboard">
+            <div class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR FARM, YOUR VOICE</p>
+                    <h1>Welcome to FarmVoice AI</h1>
+                    <p class="muted">A smarter and more accessible way to manage your farm.</p>
+                </div>
+                <div class="welcome-icon">🌱</div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Your farm overview</h2>
+                    <p class="muted">A summary of your farm activities.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon">▤</span>
+                    <p>Inventory items</p>
+                    <strong id="inventoryCount">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">♧</span>
+                    <p>Harvest records</p>
+                    <strong id="harvestCount">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">₦</span>
+                    <p>Total sales</p>
+                    <strong id="salesTotal">₦0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">↗</span>
+                    <p>Total expenses</p>
+                    <strong id="expensesTotal">₦0</strong>
+                </article>
+            </div>
+
+            <article class="profit-card">
+                <div>
+                    <p>Estimated farm balance</p>
+                    <h2 id="profitTotal">₦0</h2>
+                    <small>Recorded sales minus recorded expenses</small>
+                </div>
+                <span class="profit-icon">✦</span>
+            </article>
+
+            <div class="quick-actions">
+                <h2>Quick actions</h2>
+                <div class="action-grid">
+                    <button class="action-card" data-go="scan">◎ <span>Scan a crop</span></button>
+                    <button class="action-card" data-go="inventory">▤ <span>Add inventory</span></button>
+                    <button class="action-card" data-go="harvest">♧ <span>Record harvest</span></button>
+                    <button class="action-card" data-go="sales">₦ <span>Record a sale</span></button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="scan">
+            <div class="page-heading">
+                <p class="eyebrow">AI CROP ASSISTANT</p>
+                <h1>Scan your crop</h1>
+                <p class="muted">Take a photograph or upload an existing crop image.</p>
+            </div>
+
+            <article class="panel">
+                <label for="cropName">Which crop are you checking?</label>
+                <input id="cropName" type="text" placeholder="Enter maize, cassava or tomato">
+
+                <div class="camera-area">
+                    <video id="cameraPreview" autoplay playsinline hidden></video>
+                    <canvas id="cameraCanvas" hidden></canvas>
+                    <img id="photoPreview" alt="Selected crop photograph" hidden>
+
+                    <div id="cameraPlaceholder">
+                        <div class="camera-symbol">◎</div>
+                        <p>Your crop photograph will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="openCamera" class="primary-button">Open camera</button>
+                    <button id="capturePhoto" class="secondary-button" hidden>Capture photo</button>
+                    <button id="stopCamera" class="secondary-button" hidden>Stop camera</button>
+                </div>
+
+                <label for="cropImage" class="upload-button">Upload a photograph</label>
+                <input id="cropImage" type="file" accept="image/*" capture="environment">
+
+                <button id="analyzeCrop" class="primary-button full-button">Analyze my crop</button>
+                <p id="cropResultText" class="result-message" role="status" aria-live="polite"></p>
+                <div id="cropResult" class="result-panel" hidden></div>
+            </article>
+
+            <p class="disclaimer">AI results are preliminary suggestions, not confirmed diagnoses. Consult an agricultural extension officer before making crop treatment decisions.</p>
+        </section>
+
+        <section class="page" id="inventory">
+            <div class="page-heading">
+                <p class="eyebrow">FARM MANAGEMENT</p>
+                <h1>Inventory</h1>
+                <p class="muted">Keep track of your farm supplies and materials.</p>
+            </div>
+            <article class="panel">
+                <h2>Add inventory item</h2>
+                <form id="inventoryForm">
+                    <label for="inventoryName">Item name</label>
+                    <input id="inventoryName" placeholder="e.g. Seeds" required>
+                    <label for="inventoryQuantity">Quantity</label>
+                    <input id="inventoryQuantity" type="number" min="0" step="any" required>
+                    <label for="inventoryUnit">Unit</label>
+                    <input id="inventoryUnit" value="kg" required>
+                    <button class="primary-button full-button">Save item</button>
+                </form>
+            </article>
+            <div id="inventoryList" class="record-list"></div>
+        </section>
+
+        <section class="page" id="harvest">
+            <div class="page-heading">
+                <p class="eyebrow">FARM MANAGEMENT</p>
+                <h1>Harvest records</h1>
+                <p class="muted">Record the crops and quantities you harvest.</p>
+            </div>
+            <article class="panel">
+                <h2>Record a harvest</h2>
+                <form id="harvestForm">
+                    <label for="harvestCrop">Crop name</label>
+                    <input id="harvestCrop" required>
+                    <label for="harvestQuantity">Quantity</label>
+                    <input id="harvestQuantity" type="number" min="0.01" step="any" required>
+                    <label for="harvestUnit">Unit</label>
+                    <input id="harvestUnit" value="kg" required>
+                    <button class="primary-button full-button">Save harvest</button>
+                </form>
+            </article>
+            <div id="harvestList" class="record-list"></div>
+        </section>
+
+        <section class="page" id="sales">
+            <div class="page-heading">
+                <p class="eyebrow">FARM FINANCES</p>
+                <h1>Sales</h1>
+                <p class="muted">Record your farm sales and income.</p>
+            </div>
+            <article class="panel">
+                <h2>Record a sale</h2>
+                <form id="salesForm">
+                    <label for="saleItem">Item sold</label>
+                    <input id="saleItem" required>
+                    <label for="saleQuantity">Quantity sold</label>
+                    <input id="saleQuantity" type="number" min="0.01" step="any" required>
+                    <label for="saleAmount">Amount in naira</label>
+                    <input id="saleAmount" type="number" min="0" step="any" required>
+                    <button class="primary-button full-button">Save sale</button>
+                </form>
+            </article>
+            <div id="salesList" class="record-list"></div>
+        </section>
+
+        <section class="page" id="expenses">
+            <div class="page-heading">
+                <p class="eyebrow">FARM FINANCES</p>
+                <h1>Expenses</h1>
+                <p class="muted">Keep track of money spent on your farm.</p>
+            </div>
+            <article class="panel">
+                <h2>Add an expense</h2>
+                <form id="expensesForm">
+                    <label for="expenseDescription">Description</label>
+                    <input id="expenseDescription" required>
+                    <label for="expenseAmount">Amount in naira</label>
+                    <input id="expenseAmount" type="number" min="0.01" step="any" required>
+                    <button class="primary-button full-button">Save expense</button>
+                </form>
+            </article>
+            <div id="expensesList" class="record-list"></div>
+        </section>
+
+        <section class="page" id="reminders">
+            <div class="page-heading">
+                <p class="eyebrow">FARM ORGANISATION</p>
+                <h1>Reminders</h1>
+                <p class="muted">Keep important farm tasks organised.</p>
+            </div>
+            <article class="panel">
+                <h2>Create a reminder</h2>
+                <form id="remindersForm">
+                    <label for="reminderTitle">What should you remember?</label>
+                    <input id="reminderTitle" required>
+                    <label for="reminderDate">Date</label>
+                    <input id="reminderDate" type="date">
+                    <button class="primary-button full-button">Save reminder</button>
+                </form>
+            </article>
+            <div id="remindersList" class="record-list"></div>
+        </section>
+
+        <footer class="footer">
+            <strong>FarmVoice AI</strong>
+            <p>Your Farm, Your Voice.</p>
+            <small>Designed for accessible farming.</small>
+        </footer>
+    </main>
+</div>
+
+<div class="activation-overlay" id="activationOverlay">
+    <div class="activation-card">
+        <div class="activation-logo">F</div>
+        <p class="eyebrow">WELCOME TO</p>
+        <h1>FarmVoice AI</h1>
+        <p>Your farm, your voice. An accessible farming assistant.</p>
+        <p id="activationMessage">Tap below to activate the voice assistant.</p>
+        <button id="activateVoiceButton" class="primary-button full-button">Activate voice system</button>
+        <button id="continueWithoutVoiceButton" class="secondary-button full-button">Continue without voice</button>
+        <small>Voice features depend on browser and device support.</small>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
